@@ -36,7 +36,7 @@ flowchart TD
 ```
 lib/agent.ts       ReAct 循环 + 截图 + 护栏 + 记忆召回/写入的接入点
 lib/llm.ts         OpenAI 兼容客户端（DeepSeek / Qwen）
-lib/tools.ts       9 个工具的 schema + 执行器
+lib/tools.ts       11 个工具的 schema + 执行器
 lib/guardrails.ts  域名白名单
 lib/memory.ts      任务记忆：本地 embedding + 向量存储 + top-k 检索（RAG）
 ```
@@ -179,7 +179,7 @@ WebPilot 在 MCP 架构里有两个角色（协议：Model Context Protocol，st
 
 **1. MCP Server —— 工具协议化**（`mcp/server.ts`，`npm run mcp`）
 
-把 9 个浏览器工具原样暴露为 MCP tools。工具执行复用 `lib/tools.ts` 的同一个 `executeTool` —— 协议层只是工具的另一种「壳」，业务逻辑零复制。任何 MCP 客户端（Claude Desktop、Inspector、其他 Agent）都能直接用：
+把 11 个浏览器工具原样暴露为 MCP tools。工具执行复用 `lib/tools.ts` 的同一个 `executeTool` —— 协议层只是工具的另一种「壳」，业务逻辑零复制。任何 MCP 客户端（Claude Desktop、Inspector、其他 Agent）都能直接用：
 
 ```bash
 npm run mcp                                            # 启动 stdio server
@@ -216,7 +216,7 @@ webpilot/
 │  ├─ tools.ts             # 工具 schema + 执行器
 │  ├─ guardrails.ts        # 域名白名单
 │  └─ memory.ts            # 任务记忆（RAG）：本地 embedding + 向量检索
-├─ mcp/server.ts           # MCP Server：9 个工具的 stdio 协议层
+├─ mcp/server.ts           # MCP Server：11 个工具的 stdio 协议层
 ├─ public/claim.html       # 模拟保险理赔报案页（数据纯虚构）
 ├─ public/portal.html      # 模拟保险门户：登录门 + 报案/进度查询 Tab 工作区
 ├─ python/agent_loop.py    # 同一 ReAct 循环的 Python 版（跨语言对照 + 自检）
