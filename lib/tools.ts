@@ -170,9 +170,18 @@ const READONLY_MODE = process.env.READONLY_MODE === "1";
 const SIDE_EFFECT_RE =
   /(加入购物车|立即购买|去结算|提交订单|确认支付|支付|删除|取消订单|\b(buy|checkout|purchase|pay|delete|submit)\b)/i;
 
-async function pollAssert<T>(
+/** 纯判定：按钮文案是否属于有副作用的操作。 */
+export function isSideEffectText(text: string): boolean {
+  return SIDE_EFFECT_RE.test(text);
+}
+
+/** 可注入预算的轮询，便于测试用极短预算验证边界，不用等 8 秒。 */
+export async function pollAssert<T>(
   fn: () => Promise<{ pass: boolean; value: T }>,
+  options?: { waitMs?: number; intervalMs?: number },
 ): Promise<{ pass: boolean; value: T; waitedMs: number }> {
+  const waitMs = options?.waitMs ?? ASSERT_WAIT_MS;
+  const intervalMs = options?.intervalMs ?? POLL_INTERVAL_MS;
   const start = Date.now();
   let last: { pass: boolean; value: T } | null = null;
   for (;;) {
@@ -182,8 +191,8 @@ async function pollAssert<T>(
     } catch {
       // 轮询间隙元素被移除/页面跳转：当作本轮未通过，继续等
     }
-    if (Date.now() - start >= ASSERT_WAIT_MS) break;
-    await new Promise((r) => setTimeout(r, POLL_INTERVAL_MS));
+    if (Date.now() - start >= waitMs) break;
+    await new Promise((r) => setTimeout(r, intervalMs));
   }
   return {
     pass: last?.pass ?? false,

@@ -80,6 +80,21 @@ docker compose up --build    # 构建镜像（含 Chromium）并启动 → http:
 
 预期流程：Agent 先 `getSnapshot` 拿到输入框等选择器 → 逐条 `type` + `press Enter` 添加 → `assertCount` 校验条数 → `assertText` 验证内容 → 输出最终总结。
 
+## 单元测试与 CI
+
+`npm run verify` 是真浏览器、真模型、真外网的演示，适合看「agent 能不能干活」，
+但不适合当回归：烧 token、结果有随机性、还依赖第三方站点可用。护栏逻辑另有纯函数单测：
+
+```bash
+npm test           # 27 条，不联网、不启浏览器、不需要 API key
+npm run typecheck  # tsc --noEmit
+```
+
+覆盖域名白名单（子域 / 端口 / 协议伪装）、只读模式拦截规则、断言轮询的等待预算、
+记忆摘要与余弦相似度、配额身份。每次 push 和 PR 由 GitHub Actions 跑类型检查 + 单测；
+`verify` 留在本地手动跑。两套验证分工：CI 回答「护栏有没有被改坏」，
+verify 回答「agent 现在能不能干活」，不混在一个红灯里。
+
 ## 可复现验证
 
 Agent 有随机性，「跑一次成功」说明不了问题。`npm run verify` 会自己起一个静态服务器提供
@@ -222,6 +237,8 @@ webpilot/
 ├─ python/agent_loop.py    # 同一 ReAct 循环的 Python 版（跨语言对照 + 自检）
 ├─ scripts/verify.ts       # 可复现验证（npm run verify，含记忆收益用例）
 ├─ scripts/mcp-e2e.ts      # MCP 端到端自检（不调 LLM）
+├─ test/                   # 纯逻辑单测（npm test，CI 跑）
+├─ .github/workflows/ci.yml
 ├─ Dockerfile / compose.yaml
 ├─ .env.example
 └─ package.json

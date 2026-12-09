@@ -1,0 +1,44 @@
+name: CI
+
+# 每次 push / PR 跑：类型检查 + 纯逻辑单测。
+#
+# 这里刻意**不跑** `npm run verify` —— 那一套要真浏览器、真模型、真外网，
+# 属于演示不是回归：烧 token、结果不确定、还依赖第三方站点可用。
+# CI 回答「护栏逻辑有没有被改坏」，verify 回答「agent 现在能不能干活」，
+# 两件事不该混在一个红灯里。
+#
+# 单测覆盖的都是不依赖浏览器/模型的纯判定：
+# 域名白名单、只读模式拦截、断言轮询、记忆摘要与余弦、配额身份。
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test

@@ -83,7 +83,7 @@ async function loadEmbedder(): Promise<EmbedFn> {
 }
 
 /** 归一化向量的余弦相似度就是点积 */
-function cosine(a: number[], b: number[]): number {
+export function cosine(a: number[], b: number[]): number {
   let dot = 0;
   const len = Math.min(a.length, b.length);
   for (let i = 0; i < len; i++) dot += a[i] * b[i];
@@ -208,7 +208,7 @@ export function clear(): void {
 // 经验摘要：纯规则
 // ---------------------------------------------------------------------------
 
-function buildLessons(input: {
+export function buildLessons(input: {
   task: string;
   success: boolean;
   steps: number;

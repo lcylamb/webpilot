@@ -8,6 +8,8 @@
     "build": "next build",
     "start": "next start",
     "setup": "playwright install chromium",
+    "test": "tsx --test test/*.test.ts",
+    "typecheck": "tsc --noEmit",
     "verify": "tsx scripts/verify.ts",
     "mcp": "tsx mcp/server.ts",
     "mcp:e2e": "tsx scripts/mcp-e2e.ts"
